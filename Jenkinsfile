@@ -1,44 +1,41 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+    }
+
     environment {
         DOCKER_IMAGE = 'thahaifteqar/jenkins-java-app'
-        DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        DOCKER_CONTEXT = 'desktop-linux'
+        PATH = "${env.HOME}/.docker/bin:${env.PATH}"
     }
 
     stages {
-
         stage('Build Docker Image') {
             steps {
-                script {
-                    docker.build("${DOCKER_IMAGE}:${BUILD_NUMBER}")
-                }
+                sh 'docker build -t "$DOCKER_IMAGE:$BUILD_NUMBER" .'
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                    output=$(docker run --rm "$DOCKER_IMAGE:$BUILD_NUMBER" 3)
+                    echo "$output"
+                    echo "$output" | grep -Fx 'Fine: Rs. 15'
+                '''
             }
         }
 
         stage('Push Docker Image') {
             steps {
-                script {
-                    docker.withRegistry(
-                        'https://index.docker.io/v1/',
-                        DOCKER_CREDENTIALS
-                    ) {
-                        def image = docker.image("${DOCKER_IMAGE}:${BUILD_NUMBER}")
-                        image.push()
-                        image.push('latest')
-                    }
-                }
+                sh '''
+                    docker push "$DOCKER_IMAGE:$BUILD_NUMBER"
+                    docker tag "$DOCKER_IMAGE:$BUILD_NUMBER" "$DOCKER_IMAGE:latest"
+                    docker push "$DOCKER_IMAGE:latest"
+                '''
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'Docker image successfully pushed to Docker Hub!'
-        }
-
-        failure {
-            echo 'Pipeline execution failed!'
         }
     }
 }

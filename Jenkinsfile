@@ -11,7 +11,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/ullas7338355642-dot/sonar.git'
+                    url: 'https://github.com/thahaifteqar/java-docker-practice.git'
             }
         }
 

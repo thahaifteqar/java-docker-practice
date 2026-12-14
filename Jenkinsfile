@@ -7,17 +7,9 @@ pipeline {
     }
 
     stages {
-
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                    url: 'https://github.com/thahaifteqar/java-docker-practice.git'
-            }
-        }
-
         stage('Build Application') {
             steps {
-                bat 'mvn clean package'
+                sh 'mvn clean package'
             }
         }
 
@@ -36,13 +28,9 @@ pipeline {
                         'https://index.docker.io/v1/',
                         DOCKER_CREDENTIALS
                     ) {
-                        docker.image(
-                            "${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                        ).push()
-
-                        docker.image(
-                            "${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                        ).push('latest')
+                        def image = docker.image("${DOCKER_IMAGE}:${BUILD_NUMBER}")
+                        image.push()
+                        image.push('latest')
                     }
                 }
             }

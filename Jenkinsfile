@@ -5,6 +5,10 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     environment {
         DOCKER_IMAGE = 'thahaifteqar/jenkins-java-app'
         DOCKER_CONTEXT = 'desktop-linux'
